@@ -358,13 +358,14 @@ struct GameDetailView: View {
                     }
                 }.modifier(HubCard())
 
-                if active.engine == .system4 {
-                    VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                         Text("显示").font(.title3.bold())
                         VStack(spacing: 0) {
-                            GameDisplayScaleRows(gameID: active.id)
+                            GamePresentationToggle(gameID: active.id)
+                            if active.engine == .system4 {
+                                GameDisplayScaleRows(gameID: active.id)
+                            }
                         }.modifier(HubCard())
-                    }
                 }
 
                 HStack(spacing: 12) {

@@ -1901,6 +1901,12 @@ void gfx_update_screen_scale(void)
 	if (display_w <= 0 || display_h <= 0 || sdl.w <= 0 || sdl.h <= 0)
 		return;
 
+#ifdef ALICEHUB_IOS
+    if (SDL_getenv("ALICEHUB_STRETCH")) {
+        sdl.viewport = (SDL_Rect){0, 0, display_w, display_h};
+        return;
+    }
+#endif
 	if (display_w * sdl.h == display_h * sdl.w) {
 		// The aspect ratios are the same, just scale appropriately.
 		sdl.viewport.x = 0;

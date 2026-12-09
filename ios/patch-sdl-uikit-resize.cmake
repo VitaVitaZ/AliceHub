@@ -13,6 +13,22 @@ function(patch_file_checked rel old new label)
   file(WRITE "${path}" "${source}")
 endfunction()
 
+# SDL maps input through the same per-axis scale used to draw logical coordinates.
+set(render_old [=[    if (renderer->integer_scale) {
+        if (want_aspect > real_aspect) {]=])
+set(render_new [=[    if (SDL_getenv("ALICEHUB_STRETCH") && w > 0 && h > 0) {
+        SDL_Rect full = {0, 0, w, h};
+        SDL_RenderSetViewport(renderer, &full);
+        if (flush_viewport_cmd) {
+            FlushRenderCommandsIfNotBatching(renderer);
+        }
+        return SDL_RenderSetScale(renderer, (float)w / renderer->logical_w,
+                                            (float)h / renderer->logical_h);
+    }
+    if (renderer->integer_scale) {
+        if (want_aspect > real_aspect) {]=])
+patch_file_checked("src/render/SDL_render.c" "${render_old}" "${render_new}" "SDL logical viewport")
+
 # 1. Skip sending stale fullscreen_mode (display->desktop_mode) dimensions on UIKit
 #    when restoring a fullscreen window from background; UIKit's authoritative window
 #    size comes from the live UIView bounds via UIKit_UpdateWindowBorder / viewDidLayoutSubviews.
