@@ -239,7 +239,7 @@ final class RuntimeGamepad: UIView {
         .navigationViewStyle(.stack)
         .modifier(HubAppearanceModifier())
         .environment(\.locale, HubLanguage.current.locale)
-        let panel = UIHostingController(rootView: view)
+        let panel = LandscapeHostingController(rootView: view)
         panel.modalPresentationStyle = .formSheet
         panel.isModalInPresentation = true
         guideSheet = panel
@@ -267,7 +267,7 @@ final class RuntimeGamepad: UIView {
               host.presentedViewController == nil else { return }
         releaseInputs()
         menuPanel.isHidden = true
-        let panel = UIHostingController(rootView: GamepadEditor(game: game, allowsPhysicalMapping: engine == .system4) { [weak self] in
+        let panel = LandscapeHostingController(rootView: GamepadEditor(game: game, allowsPhysicalMapping: engine == .system4) { [weak self] in
             self?.closeEditor()
         })
         panel.modalPresentationStyle = .overFullScreen

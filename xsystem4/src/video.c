@@ -1600,7 +1600,7 @@ int gfx_init(void)
 		return true;
 
 #ifdef ALICEHUB_IOS
-	SDL_SetHint(SDL_HINT_ORIENTATIONS, "Portrait LandscapeLeft LandscapeRight");
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 	SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "2");
 #endif
 #if defined(ALICEHUB_IOS) || defined(__SWITCH__)

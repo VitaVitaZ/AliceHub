@@ -65,6 +65,14 @@ SDL_Renderer *alicehub_system3_create_renderer(SDL_Window *window, int index, Ui
     system3_window = native;
     native.windowLevel = UIWindowLevelNormal + 1;
     [native makeKeyAndVisible];
+    if (@available(iOS 16.0, *)) {
+        [native.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+        UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc]
+            initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+        [native.windowScene requestGeometryUpdateWithPreferences:preferences errorHandler:nil];
+    } else {
+        [UIViewController attemptRotationToDeviceOrientation];
+    }
 
     UIView *view = native.rootViewController.view;
     UIButton *quit = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -102,6 +110,14 @@ SDL_Renderer *alicehub_system3_create_renderer(SDL_Window *window, int index, Ui
                 return;
             UIWindow *win = system3_window;
             if (win) {
+                if (@available(iOS 16.0, *)) {
+                    [win.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+                    if (win.bounds.size.width < win.bounds.size.height) {
+                        UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc]
+                            initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+                        [win.windowScene requestGeometryUpdateWithPreferences:preferences errorHandler:nil];
+                    }
+                }
                 [win.rootViewController.view setNeedsLayout];
                 [win.rootViewController.view layoutIfNeeded];
             }

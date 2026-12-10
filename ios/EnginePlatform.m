@@ -217,6 +217,16 @@ static void show_game_window(SDL_Window *window, bool show_quit_button)
     [native makeKeyAndVisible];
     if (show_quit_button)
         add_quit_button(native.rootViewController.view);
+    if (@available(iOS 16.0, *)) {
+        [native.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+        UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc]
+            initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+        [native.windowScene requestGeometryUpdateWithPreferences:preferences errorHandler:^(NSError *error) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_VIDEO, "Landscape request failed: %s", error.localizedDescription.UTF8String);
+        }];
+    } else {
+        [UIViewController attemptRotationToDeviceOrientation];
+    }
     SDL_Log("iOS window attached: %s", native.windowScene ? "yes" : "no");
 }
 
@@ -243,6 +253,16 @@ void alicehub_ios_prepare_window(SDL_Window *window)
             object:native.windowScene queue:nil usingBlock:^(NSNotification *notification) {
                 UIWindow *win = game_window;
                 if (win) {
+                    if (@available(iOS 16.0, *)) {
+                        [win.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+                        if (win.bounds.size.width < win.bounds.size.height) {
+                            UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc]
+                                initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+                            [win.windowScene requestGeometryUpdateWithPreferences:preferences errorHandler:^(NSError *error) {
+                                SDL_LogWarn(SDL_LOG_CATEGORY_VIDEO, "Landscape restore failed: %s", error.localizedDescription.UTF8String);
+                            }];
+                        }
+                    }
                     [win.rootViewController.view setNeedsLayout];
                     [win.rootViewController.view layoutIfNeeded];
                     clamp_modifier_button(win.rootViewController.view);
