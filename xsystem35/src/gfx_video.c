@@ -428,7 +428,7 @@ static void window_init(const char *render_driver) {
 
 	Uint32 flags = SDL_WINDOW_RESIZABLE;
 #ifdef ALICEHUB_IOS
-	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "Portrait LandscapeLeft LandscapeRight");
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
 	flags |= SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_ALLOW_HIGHDPI;
 #endif

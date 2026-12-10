@@ -62,3 +62,11 @@ set(uikit_new [=[#endif
     }
 }]=])
 patch_file_checked("src/video/uikit/SDL_uikitwindow.m" "${uikit_old}" "${uikit_new}" "SDL UIKit window border")
+
+# UIKit releases the Objective-C display data before the generic SDL cleanup.
+set(disconnect_old [=[            CFRelease(SDL_GetDisplayDriverData(i));
+            SDL_DelVideoDisplay(i);]=])
+set(disconnect_new [=[            CFRelease(SDL_GetDisplayDriverData(i));
+            SDL_GetDisplay(i)->driverdata = NULL;
+            SDL_DelVideoDisplay(i);]=])
+patch_file_checked("src/video/uikit/SDL_uikitmodes.m" "${disconnect_old}" "${disconnect_new}" "UIKit display disconnect")

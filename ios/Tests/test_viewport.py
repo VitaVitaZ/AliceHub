@@ -187,8 +187,11 @@ int main(void) {
 
             video_path.write_text(video_orig)
             uikit_path.write_text(uikit_orig)
+            modes = uikit_path.with_name('SDL_uikitmodes.m')
+            modes.write_text('            CFRelease(SDL_GetDisplayDriverData(i));\n            SDL_DelVideoDisplay(i);')
             first = run_patch()
             self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertIn('SDL_GetDisplay(i)->driverdata = NULL;', modes.read_text())
             video_patched = video_path.read_text()
             uikit_patched = uikit_path.read_text()
             self.assertIn('SDL_strcmp(_this->name, "uikit") != 0', video_patched)
