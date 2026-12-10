@@ -41,6 +41,25 @@ set(video_new [=[                /* Generate a mode change event here */
                     if (SDL_strcmp(_this->name, "Android") != 0 && SDL_strcmp(_this->name, "windows") != 0 && SDL_strcmp(_this->name, "uikit") != 0) {]=])
 patch_file_checked("src/video/SDL_video.c" "${video_old}" "${video_new}" "SDL video fullscreen resize")
 
+# SDL creates a separate UIWindow before AliceHub attaches it to the game scene.
+set(layout_old [=[    if (!UIKit_IsSystemVersionAtLeast(9.0)) {
+        self.frame = self.screen.bounds;
+    }]=])
+set(layout_new [=[    if (self.windowScene) {
+        CGRect sceneBounds = self.windowScene.coordinateSpace.bounds;
+        if (!CGRectIsEmpty(sceneBounds) && !CGRectEqualToRect(self.frame, sceneBounds)) {
+            self.frame = sceneBounds;
+        }
+    } else if (!UIKit_IsSystemVersionAtLeast(9.0)) {
+        self.frame = self.screen.bounds;
+    }]=])
+patch_file_checked("src/video/uikit/SDL_uikitwindow.m" "${layout_old}" "${layout_new}" "SDL scene window frame")
+
+set(view_old [=[    viewcontroller.view.frame = UIKit_ComputeViewFrame(window, data.uiwindow.screen);]=])
+set(view_new [=[    viewcontroller.view.frame = data.uiwindow.windowScene ? data.uiwindow.bounds :
+        UIKit_ComputeViewFrame(window, data.uiwindow.screen);]=])
+patch_file_checked("src/video/uikit/SDL_uikitwindow.m" "${view_old}" "${view_new}" "SDL scene view frame")
+
 # 2. Keep SDL_Window dimensions synchronized with live UIKit view bounds whenever
 #    UIKit_UpdateWindowBorder runs (e.g., on fullscreen restore from background).
 set(uikit_old [=[#endif

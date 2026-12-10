@@ -162,6 +162,8 @@ int main(void) {
             '                }\n'
         )
         uikit_orig = (
+            '    if (!UIKit_IsSystemVersionAtLeast(9.0)) {\n        self.frame = self.screen.bounds;\n    }\n'
+            '    viewcontroller.view.frame = UIKit_ComputeViewFrame(window, data.uiwindow.screen);\n'
             '#ifdef SDL_IPHONE_KEYBOARD\n'
             '    [viewcontroller updateKeyboard];\n'
             '#endif\n'
@@ -212,7 +214,7 @@ int main(void) {
             uikit_path.write_text('unexpected uikit source')
             bad_uikit = run_patch()
             self.assertNotEqual(bad_uikit.returncode, 0)
-            self.assertIn('Unexpected SDL UIKit window border source', bad_uikit.stderr)
+            self.assertIn('Unexpected SDL scene window frame source', bad_uikit.stderr)
 
     def compile_and_run(self, code):
         with tempfile.TemporaryDirectory() as temporary:
