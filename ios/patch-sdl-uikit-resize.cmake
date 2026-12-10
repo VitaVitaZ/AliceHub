@@ -13,22 +13,6 @@ function(patch_file_checked rel old new label)
   file(WRITE "${path}" "${source}")
 endfunction()
 
-# SDL maps input through the same per-axis scale used to draw logical coordinates.
-set(render_old [=[    if (renderer->integer_scale) {
-        if (want_aspect > real_aspect) {]=])
-set(render_new [=[    if (SDL_getenv("ALICEHUB_STRETCH") && w > 0 && h > 0) {
-        SDL_Rect full = {0, 0, w, h};
-        SDL_RenderSetViewport(renderer, &full);
-        if (flush_viewport_cmd) {
-            FlushRenderCommandsIfNotBatching(renderer);
-        }
-        return SDL_RenderSetScale(renderer, (float)w / renderer->logical_w,
-                                            (float)h / renderer->logical_h);
-    }
-    if (renderer->integer_scale) {
-        if (want_aspect > real_aspect) {]=])
-patch_file_checked("src/render/SDL_render.c" "${render_old}" "${render_new}" "SDL logical viewport")
-
 # 1. Skip sending stale fullscreen_mode (display->desktop_mode) dimensions on UIKit
 #    when restoring a fullscreen window from background; UIKit's authoritative window
 #    size comes from the live UIView bounds via UIKit_UpdateWindowBorder / viewDidLayoutSubviews.
@@ -89,3 +73,20 @@ set(disconnect_new [=[            CFRelease(SDL_GetDisplayDriverData(i));
             SDL_GetDisplay(i)->driverdata = NULL;
             SDL_DelVideoDisplay(i);]=])
 patch_file_checked("src/video/uikit/SDL_uikitmodes.m" "${disconnect_old}" "${disconnect_new}" "UIKit display disconnect")
+
+# UIKit broadcasts keyboard notifications to all observers. Only adjust SDL's
+# game view for an editing session explicitly opened by this controller.
+set(keyboard_old [=[    BOOL shouldStartTextInput = NO;
+
+    if (!SDL_IsTextInputActive() && !hidingKeyboard && !rotatingOrientation) {
+        shouldStartTextInput = YES;
+    }]=])
+set(keyboard_new [=[    if (!keyboardVisible || !textField.isFirstResponder) {
+        return;
+    }]=])
+set(start_old [=[    if (shouldStartTextInput) {
+        SDL_StartTextInput();
+    }]=])
+set(start_new [=[    /* Text input is started explicitly by the game. */]=])
+patch_file_checked("src/video/uikit/SDL_uikitviewcontroller.m" "${keyboard_old}" "${keyboard_new}" "SDL keyboard notification ownership")
+patch_file_checked("src/video/uikit/SDL_uikitviewcontroller.m" "${start_old}" "${start_new}" "SDL implicit text session")

@@ -1,17 +1,5 @@
 import SwiftUI
 
-struct GamePresentationToggle: View {
-    @AppStorage private var stretch: Bool
-
-    init(gameID: String) {
-        _stretch = AppStorage(wrappedValue: false, "hub.stretch." + gameID)
-    }
-
-    var body: some View {
-        Toggle("拉伸铺满屏幕", isOn: $stretch)
-    }
-}
-
 struct GameDisplayScaleRows: View {
     let gameID: String
     var openPreview: ((GameDisplayScale) -> Void)?

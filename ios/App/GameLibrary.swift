@@ -1982,11 +1982,6 @@ final class GameLibrary: ObservableObject {
             let workingDirectory = info.engine == .system4 ? resources.path : game.url.path
             let selectedEncoding: GameTextEncoding = info.engine == .legacySystem3 ? .auto : textEncoding(for: game)
             let arguments = Self.launchArguments(game.url, saves: saves, info: info, textEncoding: selectedEncoding)
-            if UserDefaults.standard.bool(forKey: "hub.stretch." + game.id) {
-                setenv("ALICEHUB_STRETCH", "1", 1)
-            } else {
-                unsetenv("ALICEHUB_STRETCH")
-            }
             setenv("XSYSTEM4_HOME", home.path, 1)
             setenv("XSYSTEM4_CRASH_LOG_PATH", logs.appendingPathComponent("crash.log").path, 1)
             Self.setSystemSansFontDefaults()

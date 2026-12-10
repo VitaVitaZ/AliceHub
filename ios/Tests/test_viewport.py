@@ -49,8 +49,6 @@ int main(void) {
         code = r'''
 #include <assert.h>
 #define ALICEHUB_IOS
-static int stretch;
-#define SDL_getenv(name) (stretch)
 #define GL_FRAMEBUFFER 1
 #define GL_RENDERBUFFER 2
 typedef void SDL_Window;
@@ -133,12 +131,6 @@ int main(void) {
     gfx_update_screen_scale();
     alicehub_ios_bind_drawable(NULL, &sdl.viewport);
     assert(actual.x == 0 && actual.y == 937 && actual.w == 1170 && actual.h == 658);
-    stretch = 1;
-    points_w = 890; points_h = 626; pixels_w = 2670; pixels_h = 1878;
-    gfx_update_screen_scale();
-    assert(sdl.viewport.w == 890 && sdl.viewport.h == 626);
-    alicehub_ios_bind_drawable(NULL, &sdl.viewport);
-    assert(actual.x == 0 && actual.y == 0 && actual.w == 2670 && actual.h == 1878);
     /* Zero drawable size must not call glViewport */
     previous_calls = calls;
     pixels_w = 0;
@@ -173,9 +165,6 @@ int main(void) {
             '}\n'
         )
         with tempfile.TemporaryDirectory() as temporary:
-            render = Path(temporary) / 'src/render/SDL_render.c'
-            render.parent.mkdir(parents=True)
-            render.write_text('    if (renderer->integer_scale) {\n        if (want_aspect > real_aspect) {')
             video_path = Path(temporary) / video_rel
             uikit_path = Path(temporary) / uikit_rel
             video_path.parent.mkdir(parents=True)
@@ -191,9 +180,19 @@ int main(void) {
             uikit_path.write_text(uikit_orig)
             modes = uikit_path.with_name('SDL_uikitmodes.m')
             modes.write_text('            CFRelease(SDL_GetDisplayDriverData(i));\n            SDL_DelVideoDisplay(i);')
+            controller = uikit_path.with_name('SDL_uikitviewcontroller.m')
+            controller.write_text("""    BOOL shouldStartTextInput = NO;
+
+    if (!SDL_IsTextInputActive() && !hidingKeyboard && !rotatingOrientation) {
+        shouldStartTextInput = YES;
+    }
+    if (shouldStartTextInput) {
+        SDL_StartTextInput();
+    }""")
             first = run_patch()
             self.assertEqual(first.returncode, 0, first.stderr)
             self.assertIn('SDL_GetDisplay(i)->driverdata = NULL;', modes.read_text())
+            self.assertNotIn("SDL_StartTextInput();", controller.read_text())
             video_patched = video_path.read_text()
             uikit_patched = uikit_path.read_text()
             self.assertIn('SDL_strcmp(_this->name, "uikit") != 0', video_patched)

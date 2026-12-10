@@ -312,10 +312,6 @@ void alicehub_ios_bind_drawable(SDL_Window *window, const SDL_Rect *viewport)
     SDL_GetWindowSize(window, &w, &h);
     SDL_GL_GetDrawableSize(window, &drawable_w, &drawable_h);
     if (w > 0 && h > 0 && drawable_w > 0 && drawable_h > 0) {
-        if (viewport->x == 0 && viewport->y == 0 && viewport->w == w && viewport->h == h && SDL_getenv("ALICEHUB_STRETCH")) {
-            glViewport(0, 0, drawable_w, drawable_h);
-            return;
-        }
         if (w != h && drawable_w != drawable_h && (w > h) != (drawable_w > drawable_h) &&
             viewport->w > 0 && viewport->h > 0) {
             long long vp_w = viewport->w;
